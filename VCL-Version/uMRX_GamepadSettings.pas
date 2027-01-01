@@ -40,8 +40,8 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.TypInfo,
   System.IniFiles, Winapi.Windows, Vcl.Forms, Vcl.Controls, Vcl.Graphics,
-  Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Imaging.pngimage, uMRX_GamepadCore,
-  Vcl.ComCtrls;
+  Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Imaging.pngimage,
+  uMRX_GamepadCore, Vcl.ComCtrls;
 
 type
   /// <summary>
@@ -238,23 +238,24 @@ begin
     on E: Exception do
       ShowMessage('gamepad.png not found!');
   end;
-  // D-Pad
-  AddButton('U', 315, 275, gePadUp);
-  AddButton('D', 315, 390, gePadDown);
-  AddButton('L', 260, 335, gePadLeft);
-  AddButton('R', 365, 335, gePadRight);
-  // Left Stick
-  AddButton('L3', 210, 210, geLeftStickClick);
-  AddButton('LU', 210, 170, geLeftStickUp);
-  AddButton('LD', 210, 250, geLeftStickDown);
-  AddButton('LL', 170, 210, geLeftStickLeft);
-  AddButton('LR', 250, 210, geLeftStickRight);
-  // Right Stick
-  AddButton('R3', 520, 320, geRightStickClick);
-  AddButton('RU', 520, 280, geRightStickUp);
-  AddButton('RD', 520, 360, geRightStickDown);
-  AddButton('RL', 480, 320, geRightStickLeft);
-  AddButton('RR', 560, 320, geRightStickRight);
+  // D-Pad (center at 333, 350; label 60x45 -> top-left = center - 30, -22)
+  AddButton('U', 333, 294, gePadUp);
+  AddButton('D', 333, 406, gePadDown);
+  AddButton('L', 277, 350, gePadLeft);
+  AddButton('R', 389, 350, gePadRight);
+  // Left Stick (center at 228, 225)
+  AddButton('L3', 228, 225, geLeftStickClick);
+  AddButton('LU', 228, 175, geLeftStickUp);
+  AddButton('LD', 228, 275, geLeftStickDown);
+  AddButton('LL', 178, 225, geLeftStickLeft);
+  AddButton('LR', 278, 225, geLeftStickRight);
+  // Right Stick (center at 538, 335)
+  AddButton('R3', 538, 335, geRightStickClick);
+  AddButton('RU', 538, 285, geRightStickUp);
+  AddButton('RD', 538, 385, geRightStickDown);
+  AddButton('RL', 488, 335, geRightStickLeft);
+  AddButton('RR', 588, 335, geRightStickRight);
+
   // Shoulder Triggers
   AddButton('LB', 100, 110, geLB);
   AddButton('RB', 750, 110, geRB);
@@ -723,21 +724,24 @@ procedure TfrmGamepadSettings.OnTrackChange(Sender: TObject);
 var
   CircleSize: Single;
 begin
-  if not Visible then
+  if Assigned(FCore) then
+    FCore.Deadzone := FTrackLeft.Position / 100;
+  if not (Assigned(FCircleLeft) and Assigned(FCircleRight)) then
     Exit;
-  FCore.Deadzone := FTrackLeft.Position / 100;
-  // Update visual deadzone circles
+  // Update visual deadzone circles around L3 (240, 232) and R3 (550, 342)
   CircleSize := (FTrackLeft.Position / 100) * 300;
   FCircleLeft.Width := Trunc(CircleSize);
   FCircleLeft.Height := Trunc(CircleSize);
-  FCircleLeft.Left := Trunc((230 + 30) - (CircleSize / 2));
-  FCircleLeft.Top := Trunc((210 + 22) - (CircleSize / 2));
+  FCircleLeft.Left := Trunc(240 - (CircleSize / 2));
+  FCircleLeft.Top := Trunc(232 - (CircleSize / 2));
   CircleSize := (FTrackRight.Position / 100) * 300;
   FCircleRight.Width := Trunc(CircleSize);
   FCircleRight.Height := Trunc(CircleSize);
-  FCircleRight.Left := Trunc((520 + 30) - (CircleSize / 2));
-  FCircleRight.Top := Trunc((320 + 22) - (CircleSize / 2));
+  FCircleRight.Left := Trunc(550 - (CircleSize / 2));
+  FCircleRight.Top := Trunc(342 - (CircleSize / 2));
 end;
+
+
 
 procedure TfrmGamepadSettings.OnBtnMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -796,3 +800,4 @@ begin
 end;
 
 end.
+
