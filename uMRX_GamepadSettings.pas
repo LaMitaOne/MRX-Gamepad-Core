@@ -714,14 +714,15 @@ procedure TfrmGamepadSettings.OnTrackChange(Sender: TObject);
 var
   CircleSize: Single;
 begin
-  if not Visible then
+  if Assigned(FCore) then
+    FCore.Deadzone := FTrackLeft.Value;
+  if not (Assigned(FCircleLeft) and Assigned(FCircleRight)) then
     Exit;
-  FCore.Deadzone := FTrackLeft.Value;
-  // Update visual deadzone circles
+  // Update visual deadzone circles around L3 (210 + 30, 210 + 22) and R3 (520 + 30, 320 + 22)
   CircleSize := FTrackLeft.Value * 300;
   FCircleLeft.Width := CircleSize;
   FCircleLeft.Height := CircleSize;
-  FCircleLeft.Position.X := (230 + 30) - (CircleSize / 2);
+  FCircleLeft.Position.X := (210 + 30) - (CircleSize / 2);
   FCircleLeft.Position.Y := (210 + 22) - (CircleSize / 2);
   CircleSize := FTrackRight.Value * 300;
   FCircleRight.Width := CircleSize;
@@ -729,6 +730,7 @@ begin
   FCircleRight.Position.X := (520 + 30) - (CircleSize / 2);
   FCircleRight.Position.Y := (320 + 22) - (CircleSize / 2);
 end;
+
 
 procedure TfrmGamepadSettings.OnBtnMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Single);
 var
